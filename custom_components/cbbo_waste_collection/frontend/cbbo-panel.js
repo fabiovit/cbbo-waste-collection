@@ -1,4 +1,4 @@
-const CBBO_PANEL_VERSION = "3.0.1";
+const CBBO_PANEL_VERSION = "3.0.2";
 
 const WASTE_META = {
   organic:   { icon:"mdi:food-apple-outline", it:"Frazione organica", en:"Organic waste", cls:"organic" },
@@ -297,7 +297,7 @@ class CBBOWasteCollectionPanel extends HTMLElement {
 
   renderShell(){
     const lang=this.lang();
-    this.shadowRoot.innerHTML=`<style>${PANEL_STYLES}</style><div class="app"><header class="topbar"><div class="topbar-main"><button class="menu-btn" id="ha-menu-toggle" aria-label="Home Assistant menu" title="Home Assistant menu"><ha-icon icon="mdi:menu"></ha-icon></button><div class="app-identity"><div class="app-icon"><img src="/cbbo_waste_collection/icon.png" alt=""></div><div class="brand"><div class="brand-line"><div class="brand-title">CBBO Waste Collection</div><span class="version-badge">3.0.0</span></div><div class="brand-subtitle" id="brand-subtitle">Waste Center</div></div></div><div class="lang-switch" title="${this.t('language')}"><button class="lang-btn ${lang==='it'?'active':''}" data-lang="it">IT</button><button class="lang-btn ${lang==='en'?'active':''}" data-lang="en">EN</button></div></div><div class="nav-scroller"><nav class="nav tabs">${this.tab('home','mdi:view-dashboard',this.t('overview'))}${this.tab('calendar','mdi:calendar-month',this.t('calendar'))}${this.tab('place','mdi:map-marker-outline',this.t('municipality'))}${this.tab('center','mdi:recycle-variant',this.t('center'))}${this.tab('diag','mdi:tools',this.t('diagnostics'))}<button class="nav-btn support-nav" id="support-nav" type="button"><ha-icon icon="mdi:coffee-outline"></ha-icon><span>${this.t('support')}</span></button></nav></div></header><main id="view-content"></main><div class="footer">CBBO Waste Collection · v3.0.0 · Riccardo Cosi · Fabio Vittori</div></div>`;
+    this.shadowRoot.innerHTML=`<style>${PANEL_STYLES}</style><div class="app"><header class="topbar"><div class="topbar-main"><button class="menu-btn" id="ha-menu-toggle" aria-label="Home Assistant menu" title="Home Assistant menu"><ha-icon icon="mdi:menu"></ha-icon></button><div class="app-identity"><div class="app-icon"><img src="/cbbo_waste_collection/icon.png" alt=""></div><div class="brand"><div class="brand-line"><div class="brand-title">CBBO Waste Collection</div><span class="version-badge">3.0.2</span></div><div class="brand-subtitle" id="brand-subtitle">Waste Center</div></div></div><div class="lang-switch" title="${this.t('language')}"><button class="lang-btn ${lang==='it'?'active':''}" data-lang="it">IT</button><button class="lang-btn ${lang==='en'?'active':''}" data-lang="en">EN</button></div></div><div class="nav-scroller"><nav class="nav tabs">${this.tab('home','mdi:view-dashboard',this.t('overview'))}${this.tab('calendar','mdi:calendar-month',this.t('calendar'))}${this.tab('place','mdi:map-marker-outline',this.t('municipality'))}${this.tab('center','mdi:recycle-variant',this.t('center'))}${this.tab('diag','mdi:tools',this.t('diagnostics'))}<button class="nav-btn support-nav" id="support-nav" type="button"><ha-icon icon="mdi:coffee-outline"></ha-icon><span>${this.t('support')}</span></button></nav></div></header><main id="view-content"></main><div class="footer">CBBO Waste Collection · v3.0.2 · Riccardo Cosi · Fabio Vittori</div></div>`;
     this._shellMounted=true;this.bindShell();this.renderMain();
   }
   bindShell(){
@@ -412,4 +412,4 @@ class CBBOWasteCollectionPanel extends HTMLElement {
 
   }
 }
-if(!customElements.get('cbbo-waste-collection-panel-v301')) customElements.define('cbbo-waste-collection-panel-v301',CBBOWasteCollectionPanel);
+if(!customElements.get('cbbo-waste-collection-panel-v302')) customElements.define('cbbo-waste-collection-panel-v302',CBBOWasteCollectionPanel);

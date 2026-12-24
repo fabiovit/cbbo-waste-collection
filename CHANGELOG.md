@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.2
+
+- Parse the actual CBBO date arrays for all 18 municipalities, including Mazzano North/South and holiday shifts.
+- Replace inferred weekly fallback with dated official snapshot (2026-12-24); include available 2027 dates.
+- Reject legacy/expired cache; retain valid online/cache data and correct source status.
+- Fix San Zeno Naviglio URL and per-waste options filtering.
+- Fix Mazzano Christmas: no pickup on 25 December; paper and sanitary textiles on 26 December.
+- Add regression tests and align frontend version.
+
 ## 3.0.1
 
 - Documentazione italiana e inglese aggiornata per il Marketplace integrato in Home Assistant 2026.11+.
