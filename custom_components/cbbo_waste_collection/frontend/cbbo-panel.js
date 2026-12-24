@@ -1,4 +1,4 @@
-const CBBO_PANEL_VERSION = "3.0.2";
+const CBBO_PANEL_VERSION = "3.0.3";
 
 const WASTE_META = {
   organic:   { icon:"mdi:food-apple-outline", it:"Frazione organica", en:"Organic waste", cls:"organic" },
@@ -37,10 +37,10 @@ const I18N = {
     supportKofi:"Supporta su Ko-fi", credits:"💡 Idea originale: Riccardo Cosi<br>👨‍💻 Sviluppo e manutenzione: Fabio Vittori",
     disclaimer:"CBBO® e il relativo logo appartengono ai rispettivi proprietari. Progetto indipendente non affiliato né approvato ufficialmente da CBBO.",
     noCollection:"Nessun ritiro",
-    centerEyebrow:"Centro di raccolta", centerTitle:"Isola ecologica, senza sorprese.", centerSub:"Orari standard, stato attuale e prossima apertura per il Comune selezionato.",
+    centerEyebrow:"Centro di raccolta", centerTitle:"Isola ecologica, senza sorprese.", centerSub:"Orari, chiusure ufficiali, stato attuale e prossima apertura per il Comune selezionato.",
     openNow:"Aperto ora", closedNow:"Chiuso", closesAt:"Chiude alle {time}", opensAt:"Apre alle {time}", nextOpen:"Prossima apertura",
     todayHours:"Orari di oggi", weeklyHours:"Orari settimanali", address:"Indirizzo", access:"Accesso", officialSource:"Fonte ufficiale CBBO",
-    closed:"Chiuso", standardHours:"Orari standard", verified:"Dati verificati il {date}", holidayWarning:"Gli orari possono variare in caso di festività o chiusure straordinarie. Verifica sempre la pagina CBBO prima di partire.",
+    closed:"Chiuso", standardHours:"Orari standard", verified:"Dati verificati il {date}", holidayWarning:"Le chiusure pubblicate da CBBO sono applicate agli orari. Per nuove variazioni verifica sempre la pagina ufficiale prima di partire.",
     mon:"Lunedì", tue:"Martedì", wed:"Mercoledì", thu:"Giovedì", fri:"Venerdì", sat:"Sabato", sun:"Domenica",
     tomorrow:"Domani", language:"Lingua"
   },
@@ -70,10 +70,10 @@ const I18N = {
     supportKofi:"Support on Ko-fi", credits:"💡 Original idea: Riccardo Cosi<br>👨‍💻 Development & maintenance: Fabio Vittori",
     disclaimer:"CBBO® and its logo belong to their respective owners. Independent project, not affiliated with or officially endorsed by CBBO.",
     noCollection:"No collection",
-    centerEyebrow:"Recycling Center", centerTitle:"Recycling center, without surprises.", centerSub:"Standard opening hours, current status and next opening for the selected municipality.",
+    centerEyebrow:"Recycling Center", centerTitle:"Recycling center, without surprises.", centerSub:"Opening hours, official closures, current status and next opening for the selected municipality.",
     openNow:"Open now", closedNow:"Closed", closesAt:"Closes at {time}", opensAt:"Opens at {time}", nextOpen:"Next opening",
     todayHours:"Today's hours", weeklyHours:"Weekly hours", address:"Address", access:"Access", officialSource:"Official CBBO source",
-    closed:"Closed", standardHours:"Standard hours", verified:"Data verified on {date}", holidayWarning:"Hours may change on holidays or during exceptional closures. Always check the CBBO page before travelling.",
+    closed:"Closed", standardHours:"Standard hours", verified:"Data verified on {date}", holidayWarning:"Published CBBO closures are applied to opening hours. Check the official page for new changes before travelling.",
     mon:"Monday", tue:"Tuesday", wed:"Wednesday", thu:"Thursday", fri:"Friday", sat:"Saturday", sun:"Sunday",
     tomorrow:"Tomorrow", language:"Language"
   }
@@ -297,7 +297,7 @@ class CBBOWasteCollectionPanel extends HTMLElement {
 
   renderShell(){
     const lang=this.lang();
-    this.shadowRoot.innerHTML=`<style>${PANEL_STYLES}</style><div class="app"><header class="topbar"><div class="topbar-main"><button class="menu-btn" id="ha-menu-toggle" aria-label="Home Assistant menu" title="Home Assistant menu"><ha-icon icon="mdi:menu"></ha-icon></button><div class="app-identity"><div class="app-icon"><img src="/cbbo_waste_collection/icon.png" alt=""></div><div class="brand"><div class="brand-line"><div class="brand-title">CBBO Waste Collection</div><span class="version-badge">3.0.2</span></div><div class="brand-subtitle" id="brand-subtitle">Waste Center</div></div></div><div class="lang-switch" title="${this.t('language')}"><button class="lang-btn ${lang==='it'?'active':''}" data-lang="it">IT</button><button class="lang-btn ${lang==='en'?'active':''}" data-lang="en">EN</button></div></div><div class="nav-scroller"><nav class="nav tabs">${this.tab('home','mdi:view-dashboard',this.t('overview'))}${this.tab('calendar','mdi:calendar-month',this.t('calendar'))}${this.tab('place','mdi:map-marker-outline',this.t('municipality'))}${this.tab('center','mdi:recycle-variant',this.t('center'))}${this.tab('diag','mdi:tools',this.t('diagnostics'))}<button class="nav-btn support-nav" id="support-nav" type="button"><ha-icon icon="mdi:coffee-outline"></ha-icon><span>${this.t('support')}</span></button></nav></div></header><main id="view-content"></main><div class="footer">CBBO Waste Collection · v3.0.2 · Riccardo Cosi · Fabio Vittori</div></div>`;
+    this.shadowRoot.innerHTML=`<style>${PANEL_STYLES}</style><div class="app"><header class="topbar"><div class="topbar-main"><button class="menu-btn" id="ha-menu-toggle" aria-label="Home Assistant menu" title="Home Assistant menu"><ha-icon icon="mdi:menu"></ha-icon></button><div class="app-identity"><div class="app-icon"><img src="/cbbo_waste_collection/icon.png" alt=""></div><div class="brand"><div class="brand-line"><div class="brand-title">CBBO Waste Collection</div><span class="version-badge">3.0.3</span></div><div class="brand-subtitle" id="brand-subtitle">Waste Center</div></div></div><div class="lang-switch" title="${this.t('language')}"><button class="lang-btn ${lang==='it'?'active':''}" data-lang="it">IT</button><button class="lang-btn ${lang==='en'?'active':''}" data-lang="en">EN</button></div></div><div class="nav-scroller"><nav class="nav tabs">${this.tab('home','mdi:view-dashboard',this.t('overview'))}${this.tab('calendar','mdi:calendar-month',this.t('calendar'))}${this.tab('place','mdi:map-marker-outline',this.t('municipality'))}${this.tab('center','mdi:recycle-variant',this.t('center'))}${this.tab('diag','mdi:tools',this.t('diagnostics'))}<button class="nav-btn support-nav" id="support-nav" type="button"><ha-icon icon="mdi:coffee-outline"></ha-icon><span>${this.t('support')}</span></button></nav></div></header><main id="view-content"></main><div class="footer">CBBO Waste Collection · v3.0.3 · Riccardo Cosi · Fabio Vittori</div></div>`;
     this._shellMounted=true;this.bindShell();this.renderMain();
   }
   bindShell(){
@@ -345,26 +345,39 @@ class CBBOWasteCollectionPanel extends HTMLElement {
     return `<div class="view-head"><div class="eyebrow">${this.t('municipality')}</div><h1>${this.t('areaTitle')}</h1><p>${this.t('areaSub')}</p></div><div class="control-deck"><section class="control-panel"><label>${this.t('activeProfile')}</label><div class="location-picker ${this._locationPickerOpen?'open':''}" id="location-picker"><button class="location-picker-trigger" id="location-picker-trigger" type="button" aria-expanded="${this._locationPickerOpen?'true':'false'}"><span class="location-picker-icon"><ha-icon icon="mdi:map-marker-radius-outline"></ha-icon></span><span class="location-picker-copy"><small>${this.t('municipalityZone')}</small><strong>${this.entryName(e)}</strong></span><span class="location-picker-chevron"><ha-icon icon="mdi:chevron-down"></ha-icon></span></button><div class="location-picker-menu" id="location-picker-menu">${options}</div></div><div class="location-picker-hint">${entries.length>1?this.t('configuredProfiles',{count:entries.length}):this.t('oneProfile')}</div><div class="link-stack">${e.source_url?`<a class="wide-link" href="${e.source_url}" target="_blank" rel="noopener"><span>${this.t('officialCbbo',{name:e.municipality_name})}</span><ha-icon icon="mdi:open-in-new"></ha-icon></a>`:''}${e.pdf_url?`<a class="wide-link" href="${e.pdf_url}" target="_blank" rel="noopener"><span>${this.t('officialCalendar')}</span><ha-icon icon="mdi:file-pdf-box"></ha-icon></a>`:''}<button class="wide-link" id="refresh-place"><span>${this.t('refreshNow')}</span><ha-icon icon="mdi:refresh"></ha-icon></button></div></section><section class="info-panel"><div class="eyebrow">${this.t('activeProfile')}</div><h2 style="margin:0;font-size:28px">${this.entryName(e)}</h2><p style="color:var(--secondary-text-color);line-height:1.6">${this.t('profileInfo')}</p><div class="waste-tokens" style="margin-top:22px">${this.wasteItems(e.next)}</div></section></div>`
   }
   periodMatches(period,date=new Date()){
+    const key=this.centerDateKey(date);
+    if(period.effective_from&&key<period.effective_from)return false;
+    if(period.effective_until&&key>period.effective_until)return false;
     const md=`${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
     const start=period.start,end=period.end;
     return start<=end?(md>=start&&md<=end):(md>=start||md<=end);
   }
-  centerPeriod(center,date=new Date()){return center?.periods?.find(p=>this.periodMatches(p,date))||center?.periods?.[0]||null}
+  centerPeriod(center,date=new Date()){return center?.periods?.find(p=>this.periodMatches(p,date))||null}
   minutes(value){const [h,m]=value.split(':').map(Number);return h*60+m}
-  centerStatus(center){
-    const now=new Date(),period=this.centerPeriod(center,now),day=(now.getDay()+6)%7,slots=period?.schedule?.[String(day)]||[];
+  centerClock(){
+    // CBBO operates in Italy; use the Italian civil date and time even remotely.
+    const fields=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+    return new Date(Number(fields.year),Number(fields.month)-1,Number(fields.day),Number(fields.hour),Number(fields.minute));
+  }
+  centerDateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+  centerSlots(center,d){
+    if(center?.closures?.includes(this.centerDateKey(d)))return [];
+    return this.centerPeriod(center,d)?.schedule?.[String((d.getDay()+6)%7)]||[];
+  }
+  centerStatus(center,now=this.centerClock()){
+    const period=this.centerPeriod(center,now),slots=this.centerSlots(center,now);
     const cur=now.getHours()*60+now.getMinutes();
     for(const slot of slots){const [a,b]=slot.split('-');if(cur>=this.minutes(a)&&cur<this.minutes(b))return {open:true,label:this.t('closesAt',{time:b}),period,slots};if(cur<this.minutes(a))return {open:false,label:this.t('opensAt',{time:a}),period,slots}}
-    for(let offset=1;offset<=7;offset++){const d=new Date(now);d.setDate(now.getDate()+offset);const p=this.centerPeriod(center,d),idx=(d.getDay()+6)%7,next=p?.schedule?.[String(idx)]||[];if(next.length){const dayName=offset===1?this.t('tomorrow'):this.dayLabels()[idx];return {open:false,label:`${dayName} · ${next[0].split('-')[0]}`,period,slots}}}
+    for(let offset=1;offset<=30;offset++){const d=new Date(now);d.setDate(now.getDate()+offset);const next=this.centerSlots(center,d);if(next.length){const dayName=offset===1?this.t('tomorrow'):this.fmtDate(this.centerDateKey(d));return {open:false,label:`${dayName} · ${next[0].split('-')[0]}`,period,slots}}}
     return {open:false,label:'—',period,slots};
   }
   centerView(e){
     const c=e.recycling_center;if(!c)return `<div class="empty-state"><ha-icon icon="mdi:recycle-variant"></ha-icon><h2>${this.t('center')}</h2><p>—</p></div>`;
-    const status=this.centerStatus(c),period=status.period,now=new Date(),today=(now.getDay()+6)%7;
-    const todaySlots=period?.schedule?.[String(today)]||[];
-    const weekly=this.dayLabels().map((dayName,i)=>{const slots=period?.schedule?.[String(i)]||[];return `<div class="hours-row ${i===today?'today':''}"><div class="hours-day">${dayName}</div><div class="hours-slots">${slots.length?slots.map(s=>`<span class="hour-pill">${s.replace('-', ' – ')}</span>`).join(''):`<span class="hour-pill closed">${this.t('closed')}</span>`}</div></div>`}).join('');
+    const status=this.centerStatus(c),period=status.period,now=this.centerClock(),today=(now.getDay()+6)%7;
+    const todaySlots=status.slots;
+    const weekly=this.dayLabels().map((dayName,i)=>{const d=new Date(now);d.setDate(now.getDate()-today+i);const slots=this.centerSlots(c,d);return `<div class="hours-row ${i===today?'today':''}"><div class="hours-day">${dayName}</div><div class="hours-slots">${slots.length?slots.map(s=>`<span class="hour-pill">${s.replace('-', ' – ')}</span>`).join(''):`<span class="hour-pill closed">${this.t('closed')}</span>`}</div></div>`}).join('');
     const name=this.lang()==='en'?c.name_en:c.name_it,notice=this.lang()==='en'?c.notice_en:c.notice_it,access=this.lang()==='en'?c.access_en:c.access_it;
-    return `<div class="view-head"><div class="eyebrow">${this.t('centerEyebrow')}</div><h1>${this.t('centerTitle')}</h1><p>${this.t('centerSub')}</p></div><div class="center-hero"><section class="center-status"><span class="center-status-badge ${status.open?'open':'closed'}"><ha-icon icon="${status.open?'mdi:door-open':'mdi:door-closed'}"></ha-icon>${status.open?this.t('openNow'):this.t('closedNow')}</span><h2>${name}</h2><div class="status-line">${status.label}</div><div class="center-kpis"><div class="center-kpi"><span>${this.t('todayHours')}</span><strong>${todaySlots.length?todaySlots.map(x=>x.replace('-',' – ')).join(' · '):this.t('closed')}</strong></div><div class="center-kpi"><span>${this.t('nextOpen')}</span><strong>${status.open?status.label:this.centerStatus(c).label}</strong></div></div></section><section class="center-info"><div class="eyebrow">${this.t('address')}</div><div class="center-address"><ha-icon icon="mdi:map-marker-outline"></ha-icon><strong>${c.address}</strong></div>${access?`<div class="center-access"><strong>${this.t('access')}</strong><br>${access}</div>`:''}${notice?`<div class="center-notice">${notice}</div>`:''}<div class="link-stack"><a class="wide-link" href="${c.official_url}" target="_blank" rel="noopener"><span>${this.t('officialSource')}</span><ha-icon icon="mdi:open-in-new"></ha-icon></a></div></section></div><section class="hours-stage"><div class="hours-head"><div><div class="eyebrow">${this.t('weeklyHours')}</div><h2>${this.lang()==='en'?period?.label_en:period?.label_it}</h2><p>${this.t('verified',{date:this._data?.recycling_centers_verified||'2026-08-19'})}</p></div></div>${weekly}</section><div class="center-footnote">⚠️ ${this.t('holidayWarning')}</div>`
+    return `<div class="view-head"><div class="eyebrow">${this.t('centerEyebrow')}</div><h1>${this.t('centerTitle')}</h1><p>${this.t('centerSub')}</p></div><div class="center-hero"><section class="center-status"><span class="center-status-badge ${status.open?'open':'closed'}"><ha-icon icon="${status.open?'mdi:door-open':'mdi:door-closed'}"></ha-icon>${status.open?this.t('openNow'):this.t('closedNow')}</span><h2>${name}</h2><div class="status-line">${status.label}</div><div class="center-kpis"><div class="center-kpi"><span>${this.t('todayHours')}</span><strong>${todaySlots.length?todaySlots.map(x=>x.replace('-',' – ')).join(' · '):this.t('closed')}</strong></div><div class="center-kpi"><span>${this.t('nextOpen')}</span><strong>${status.label}</strong></div></div></section><section class="center-info"><div class="eyebrow">${this.t('address')}</div><div class="center-address"><ha-icon icon="mdi:map-marker-outline"></ha-icon><strong>${c.address}</strong></div>${access?`<div class="center-access"><strong>${this.t('access')}</strong><br>${access}</div>`:''}${notice?`<div class="center-notice">${notice}</div>`:''}<div class="link-stack"><a class="wide-link" href="${c.official_url}" target="_blank" rel="noopener"><span>${this.t('officialSource')}</span><ha-icon icon="mdi:open-in-new"></ha-icon></a></div></section></div><section class="hours-stage"><div class="hours-head"><div><div class="eyebrow">${this.t('weeklyHours')}</div><h2>${this.lang()==='en'?period?.label_en:period?.label_it}</h2><p>${this.t('verified',{date:this._data?.recycling_centers_verified||'2026-12-24'})}</p></div></div>${weekly}</section><div class="center-footnote">⚠️ ${this.t('holidayWarning')}</div>`
   }
   diagView(e){return `<div class="view-head"><div class="eyebrow">${this.t('diagnostics')}</div><h1>${this.t('diagTitle')}</h1><p>${this.t('diagSub')}</p></div><section class="info-grid"><div class="info-cell"><span>${this.t('dataSource')}</span><strong>${e.data_source||'—'}</strong><small>${this.sourceLabel(e)}</small></div><div class="info-cell"><span>${this.t('lastUpdate')}</span><strong>${this.fmtStamp(e.last_update)}</strong><small>${this.t('autoUpdate')}</small></div><div class="info-cell"><span>${this.t('municipality')}</span><strong>${this.entryName(e)}</strong><small>${e.municipality||''}</small></div><div class="info-cell"><span>${this.t('integrationVersion')}</span><strong>${this._data?.version||CBBO_PANEL_VERSION}</strong><small>CBBO Waste Collection</small></div></section>${e.last_error?`<section class="info-panel" style="margin-top:14px"><div class="eyebrow">${this.t('lastError')}</div><strong>${e.last_error}</strong></section>`:''}`}
   supportView(e){return `<div class="view-head"><div class="eyebrow">Open source</div><h1>${this.t('supportTitle')}</h1><p>${this.t('supportSub')}</p></div><section class="support-stage"><div><h1>${this.t('useful')}<br>${this.t('coffee')}</h1><p>${this.t('supportText')}</p><div class="hero-actions"><a class="action-btn primary" href="${this._data?.ko_fi||'https://ko-fi.com/fabvittori'}" target="_blank" rel="noopener"><ha-icon icon="mdi:coffee-outline"></ha-icon>${this.t('supportKofi')}</a><a class="action-btn" href="https://github.com/fabiovit/cbbo-waste-collection" target="_blank" rel="noopener"><ha-icon icon="mdi:github"></ha-icon>GitHub</a></div><div class="credits">${this.t('credits')}<br><br>${this.t('disclaimer')}</div></div><div class="coffee-orb">☕</div></section>`}
@@ -412,4 +425,4 @@ class CBBOWasteCollectionPanel extends HTMLElement {
 
   }
 }
-if(!customElements.get('cbbo-waste-collection-panel-v302')) customElements.define('cbbo-waste-collection-panel-v302',CBBOWasteCollectionPanel);
+if(!customElements.get('cbbo-waste-collection-panel-v303')) customElements.define('cbbo-waste-collection-panel-v303',CBBOWasteCollectionPanel);

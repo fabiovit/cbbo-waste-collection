@@ -1,6 +1,8 @@
-# ♻️ CBBO Waste Collection v3.0.2
+# ♻️ CBBO Waste Collection v3.0.3
 
 ## 🇮🇹 Italiano
+
+**Novità 3.0.3:** chiusure ufficiali delle isole ecologiche applicate a stato, orari e prossima apertura.
 
 **Novità 3.0.2:** calendari ufficiali con variazioni festive, cache corretta e fallback con date pubblicate per tutti i 18 comuni.
 
@@ -23,6 +25,8 @@ La v3.0.0 include:
 Gli orari standard sono stati verificati sulle pagine ufficiali CBBO il 19/08/2026.
 
 ## 🇬🇧 English
+
+**What's new in 3.0.3:** official recycling-center closures applied to status, hours and next opening.
 
 **What's new in 3.0.2:** exact official dates, holiday shifts, corrected cache and published-date fallback across all 18 municipalities.
 

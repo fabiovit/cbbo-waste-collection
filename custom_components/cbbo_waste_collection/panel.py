@@ -14,7 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 from .const import DOMAIN, MUNICIPALITY_ZONES, ZONE_DEFAULT
 from .recycling_centers import RECYCLING_CENTERS, RECYCLING_CENTERS_VERIFIED
 
-PANEL_COMPONENT = "cbbo-waste-collection-panel-v302"
+PANEL_COMPONENT = "cbbo-waste-collection-panel-v303"
 PANEL_URL_PATH = "cbbo-waste-collection"
 PANEL_JS_URL = "/cbbo_waste_collection/cbbo-panel.js"
 PANEL_ICON_URL = "/cbbo_waste_collection/icon.png"
@@ -69,6 +69,11 @@ def _entry_payload(entry: Any) -> dict[str, Any] | None:
         if len(upcoming) >= 14:
             break
 
+    center = RECYCLING_CENTERS.get(municipality)
+    if center is not None:
+        center = {**center, "closures": data.get("center_closures", []),
+                  "closures_verified": data.get("center_closures_verified")}
+
     return {
         "entry_id": entry.entry_id,
         "title": entry.title,
@@ -103,7 +108,7 @@ def _entry_payload(entry: Any) -> dict[str, Any] | None:
         ),
         "cache_used": data.get("cache_used", False),
         "upcoming": upcoming,
-        "recycling_center": RECYCLING_CENTERS.get(municipality),
+        "recycling_center": center,
     }
 
 
@@ -124,7 +129,7 @@ def websocket_panel_data(
     connection.send_result(
         msg["id"],
         {
-            "version": "3.0.2",
+            "version": "3.0.3",
             "entries": entries,
             "ko_fi": "https://ko-fi.com/fabvittori",
             "recycling_centers_verified": RECYCLING_CENTERS_VERIFIED,
@@ -158,6 +163,6 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             webcomponent_name=PANEL_COMPONENT,
             sidebar_title="CBBO Waste Collection",
             sidebar_icon="mdi:recycle",
-            module_url=f"{PANEL_JS_URL}?v=3.0.2-20261224",
+            module_url=f"{PANEL_JS_URL}?v=3.0.3-20261224",
             require_admin=False,
         )

@@ -1,6 +1,6 @@
 # ♻️ CBBO Waste Collection
 
-[![Release](https://img.shields.io/badge/release-v3.0.2-blue)](https://github.com/fabiovit/cbbo-waste-collection/releases)
+[![Release](https://img.shields.io/badge/release-v3.0.3-blue)](https://github.com/fabiovit/cbbo-waste-collection/releases)
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=fabiovit&repository=cbbo-waste-collection&category=integration)
 [![Validate](https://img.shields.io/github/actions/workflow/status/fabiovit/cbbo-waste-collection/validate.yml?branch=main&label=Validate)](https://github.com/fabiovit/cbbo-waste-collection/actions/workflows/validate.yml)
 [![Hassfest](https://img.shields.io/github/actions/workflow/status/fabiovit/cbbo-waste-collection/hassfest.yml?branch=main&label=Hassfest)](https://github.com/fabiovit/cbbo-waste-collection/actions/workflows/hassfest.yml)
@@ -14,6 +14,10 @@ Integrazione custom per Home Assistant dedicata ai calendari della raccolta diff
 
 ## 🇮🇹 Italiano
 
+
+### Novità v3.0.3 — Centri di raccolta
+
+- Chiusure festive ufficiali applicate agli orari, allo stato e alla prossima apertura per tutti i 18 comuni.
 
 ### Novità v3.0.2 — Calendari ufficiali
 
@@ -135,6 +139,10 @@ Custom Home Assistant integration for CBBO waste collection calendars and the **
 
 > CBBO® and its logo belong to their respective owners. This is an independent Home Assistant integration and is not affiliated with or officially endorsed by CBBO.
 
+
+### What’s new in v3.0.3 — Recycling centers
+
+- Official holiday closures applied to hours, status and next opening for all 18 municipalities.
 
 ### What’s new in v3.0.2 — Official calendars
 

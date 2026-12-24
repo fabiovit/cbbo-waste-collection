@@ -31,16 +31,18 @@ class CBBOApiClient:
     def __init__(self, session: ClientSession) -> None:
         self._session = session
         self.last_pdf_url: str | None = None
+        self.last_center_closures: list[str] | None = None
 
     async def async_get_collections(self, municipality: str, zone: str) -> list[Collection]:
         self.last_pdf_url = None
+        self.last_center_closures = None
         try:
             async with self._session.get(
                 source_url(municipality),
                 timeout=ClientTimeout(total=30),
                 allow_redirects=True,
                 headers={"Accept-Language": "it-IT,it;q=0.9",
-                         "User-Agent": "HomeAssistant-CBBO-Waste-Collection/3.0.2"},
+                         "User-Agent": "HomeAssistant-CBBO-Waste-Collection/3.0.3"},
             ) as response:
                 response.raise_for_status()
                 body = await response.text()
@@ -48,6 +50,7 @@ class CBBOApiClient:
             raise CBBOApiError(f"Download non riuscito: {err}") from err
 
         self.last_pdf_url = self.discover_ecocalendar_url(body)
+        self.last_center_closures = self.parse_center_closures(body)
         result = group_events(self.parse_events(body), municipality, zone)
         if not result:
             raise CBBOApiError("Calendario non riconosciuto nella pagina CBBO")
@@ -71,3 +74,20 @@ class CBBOApiClient:
                 if name in OFFICIAL_ARRAYS:
                     arrays[name].append(day)
         return official_events(arrays)
+
+
+    @staticmethod
+    def parse_center_closures(body: str) -> list[str] | None:
+        """Read official center closure dates separately from waste pickups."""
+        dates = set()
+        for script in _SCRIPT.findall(body):
+            for name, _, value in _PUSH.findall(script):
+                if name != "chiusura_centro_raccolta":
+                    continue
+                try:
+                    day = date.fromisoformat(value)
+                except ValueError:
+                    continue
+                if day.year >= 2026:
+                    dates.add(day.isoformat())
+        return sorted(dates) if dates else None
