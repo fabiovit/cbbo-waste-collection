@@ -12,10 +12,9 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import CBBOApiClient, CBBOApiError
+from .api import CBBOApiClient, CBBOApiError, source_url
 from .bundled_2026 import build as build_bundled_2026
 from .const import (
-    BASE_URL,
     CACHE_VERSION,
     CONF_INCLUDE_GREEN,
     CONF_INCLUDE_SANITARY,
@@ -26,7 +25,7 @@ from .const import (
     UPDATE_INTERVAL,
     ZONE_DEFAULT,
 )
-from .schedule import Collection, GREEN, SANITARY
+from .schedule import Collection, covers, filter_collections
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,7 +37,7 @@ class CBBOWasteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.entry = entry
         self.municipality = entry.data[CONF_MUNICIPALITY]
         self.zone = entry.data.get(CONF_ZONE, ZONE_DEFAULT)
-        self.source_url = f"{BASE_URL}/{self.municipality}"
+        self.source_url = source_url(self.municipality)
 
         self._api = CBBOApiClient(async_get_clientsession(hass))
         self._store: Store[dict[str, Any]] = Store(
@@ -47,6 +46,7 @@ class CBBOWasteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             f"{DOMAIN}.{entry.entry_id}",
         )
         self._collections: list[Collection] = []
+        self._data_source = None
 
         self.last_error: str | None = None
         self.pdf_url: str | None = None
@@ -65,10 +65,14 @@ class CBBOWasteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.last_error = None
 
         try:
-            self._collections = await self._api.async_get_collections(
+            collections = await self._api.async_get_collections(
                 self.municipality,
                 self.zone,
             )
+            if not covers(collections, dt_util.now().date()):
+                raise CBBOApiError("Calendario online scaduto o incompleto")
+            self._collections = collections
+            self._data_source = "online"
             self.pdf_url = self._api.last_pdf_url
             await self._save_cache()
         except CBBOApiError as err:
@@ -83,30 +87,45 @@ class CBBOWasteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         await self._store.async_save(
             {
                 "saved_at": dt_util.utcnow().isoformat(),
+                "format": "cbbo-date-arrays-v1",
+                "municipality": self.municipality,
+                "zone": self.zone,
                 "collections": [self._serialize(item) for item in self._collections],
             }
         )
 
     async def _load_fallback(self, err: CBBOApiError) -> tuple[bool, str]:
         """Load cache, memory or bundled data after an online failure."""
+        today = dt_util.now().date()
         cached = await self._store.async_load()
+        # Pre-3.0.2 entries may contain incorrectly parsed or incomplete calendars.
+        if (cached and cached.get("format") == "cbbo-date-arrays-v1"
+                and cached.get("municipality") == self.municipality
+                and cached.get("zone") == self.zone):
+            try:
+                collections = sorted(
+                    (self._deserialize(item) for item in cached["collections"]),
+                    key=lambda item: item.day,
+                )
+            except (KeyError, TypeError, ValueError):
+                collections = []
+            if covers(collections, today):
+                self._collections = collections
+                self._data_source = "cache"
+                return True, "cache"
+        if self._data_source in ("online", "cache", "memory") and covers(self._collections, today):
+            self._data_source = "memory"
+            return True, "memory"
 
-        if cached and cached.get("collections"):
-            self._collections = [
-                self._deserialize(item) for item in cached["collections"]
-            ]
-            source = "cache"
-            cache_used = True
-        elif self._collections:
-            source = "memory"
-            cache_used = True
-        else:
-            bundled = build_bundled_2026(self.municipality, self.zone)
-            if not bundled:
-                raise UpdateFailed(str(err)) from err
-            self._collections = bundled
-            source = f"bundled_{self.municipality.replace('-', '_')}_2026"
-            cache_used = False
+        bundled = await self.hass.async_add_executor_job(
+            build_bundled_2026, self.municipality, self.zone
+        )
+        if not covers(bundled, today):
+            raise UpdateFailed(f"Calendario non disponibile: {err}") from err
+        self._collections = bundled
+        source = f"bundled_{self.municipality.replace('-', '_')}_2026"
+        self._data_source = source
+        cache_used = False
 
         _LOGGER.warning("CBBO update fallback %s: %s", source, err)
         return cache_used, source
@@ -146,17 +165,13 @@ class CBBOWasteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.entry.data.get(CONF_INCLUDE_SANITARY, True),
         )
 
-        return [
-            item
-            for item in self._collections
-            if (include_green or GREEN not in item.waste_types)
-            and (include_sanitary or SANITARY not in item.waste_types)
-        ]
+        return filter_collections(self._collections, include_green, include_sanitary)
 
     async def async_clear_cache(self) -> None:
         """Clear persistent and in-memory collection data."""
         await self._store.async_remove()
         self._collections = []
+        self._data_source = None
 
     @staticmethod
     def _serialize(item: Collection) -> dict[str, Any]:

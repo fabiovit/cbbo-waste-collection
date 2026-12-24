@@ -14,7 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 from .const import DOMAIN, MUNICIPALITY_ZONES, ZONE_DEFAULT
 from .recycling_centers import RECYCLING_CENTERS, RECYCLING_CENTERS_VERIFIED
 
-PANEL_COMPONENT = "cbbo-waste-collection-panel-v301"
+PANEL_COMPONENT = "cbbo-waste-collection-panel-v302"
 PANEL_URL_PATH = "cbbo-waste-collection"
 PANEL_JS_URL = "/cbbo_waste_collection/cbbo-panel.js"
 PANEL_ICON_URL = "/cbbo_waste_collection/icon.png"
@@ -41,7 +41,8 @@ def _collection_payload(collection: Any) -> dict[str, Any] | None:
 def _entry_payload(entry: Any) -> dict[str, Any] | None:
     """Serialize one loaded config entry."""
     coordinator = getattr(entry, "runtime_data", None)
-    if coordinator is None or not getattr(coordinator, "data", None):
+    if (coordinator is None or not getattr(coordinator, "data", None)
+            or not coordinator.last_update_success):
         return None
 
     data = coordinator.data
@@ -123,7 +124,7 @@ def websocket_panel_data(
     connection.send_result(
         msg["id"],
         {
-            "version": "3.0.1",
+            "version": "3.0.2",
             "entries": entries,
             "ko_fi": "https://ko-fi.com/fabvittori",
             "recycling_centers_verified": RECYCLING_CENTERS_VERIFIED,
@@ -157,6 +158,6 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             webcomponent_name=PANEL_COMPONENT,
             sidebar_title="CBBO Waste Collection",
             sidebar_icon="mdi:recycle",
-            module_url=f"{PANEL_JS_URL}?v=3.0.1-20260826",
+            module_url=f"{PANEL_JS_URL}?v=3.0.2-20261224",
             require_admin=False,
         )

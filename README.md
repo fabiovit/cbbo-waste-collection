@@ -1,6 +1,6 @@
 # ♻️ CBBO Waste Collection
 
-[![Release](https://img.shields.io/badge/release-v3.0.1-blue)](https://github.com/fabiovit/cbbo-waste-collection/releases)
+[![Release](https://img.shields.io/badge/release-v3.0.2-blue)](https://github.com/fabiovit/cbbo-waste-collection/releases)
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=fabiovit&repository=cbbo-waste-collection&category=integration)
 [![Validate](https://img.shields.io/github/actions/workflow/status/fabiovit/cbbo-waste-collection/validate.yml?branch=main&label=Validate)](https://github.com/fabiovit/cbbo-waste-collection/actions/workflows/validate.yml)
 [![Hassfest](https://img.shields.io/github/actions/workflow/status/fabiovit/cbbo-waste-collection/hassfest.yml?branch=main&label=Hassfest)](https://github.com/fabiovit/cbbo-waste-collection/actions/workflows/hassfest.yml)
@@ -14,6 +14,13 @@ Integrazione custom per Home Assistant dedicata ai calendari della raccolta diff
 
 ## 🇮🇹 Italiano
 
+
+### Novità v3.0.2 — Calendari ufficiali
+
+- Date esatte CBBO, incluse variazioni festive, per tutti i 18 comuni.
+- Fallback offline da uno snapshot ufficiale del 24/12/2026, senza ricorrenze inventate.
+- Cache precedente non più utilizzata; calendari scaduti segnalati come non disponibili.
+- Copertura 2027 secondo le date pubblicate (Visano attualmente fino a febbraio).
 
 ### 🛍️ Novità v3.0.1 — Home Assistant Marketplace
 
@@ -128,6 +135,13 @@ Custom Home Assistant integration for CBBO waste collection calendars and the **
 
 > CBBO® and its logo belong to their respective owners. This is an independent Home Assistant integration and is not affiliated with or officially endorsed by CBBO.
 
+
+### What’s new in v3.0.2 — Official calendars
+
+- Exact CBBO dates, including holiday changes, for all 18 municipalities.
+- Offline fallback from the official 2026-12-24 snapshot, without inferred recurrences.
+- Old cache entries ignored; expired calendars reported unavailable.
+- 2027 coverage follows published dates (Visano currently through February).
 
 ### 🛍️ What's new in v3.0.1 — Home Assistant Marketplace
 
