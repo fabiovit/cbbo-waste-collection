@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.3
+
+- Apply official recycling-center closure dates for 18 municipalities to status, current-week hours and next opening, independently of waste pickups.
+- Fetch closure dates from CBBO and keep an offline snapshot and cache.
+- Use Italian local time for recycling-center status.
+- Update Acquafredda reopening, Visano hours effective January 1, 2027 and San Zeno Naviglio opening hours and access notice.
+
 ## 3.0.2
 
 - Parse the actual CBBO date arrays for all 18 municipalities, including Mazzano North/South and holiday shifts.

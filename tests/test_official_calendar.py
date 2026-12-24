@@ -107,3 +107,18 @@ def test_expiration_filter_and_slug():
     assert api.CBBOApiClient.discover_ecocalendar_url(
         '<a href="  /test/Ecocalendario_2026.pdf\n ">PDF</a>'
     ) == "https://www.cbbo.it/test/Ecocalendario_2026.pdf"
+
+
+def test_center_closures_distinct_from_waste_pickups():
+    body = """<script>
+    date_chiusura_centro_raccolta.push('2026-12-25');
+    date_chiusura_centro_raccolta.push("2026-12-26");
+    date_chiusura_centro_raccolta.push('2026-12-26');
+    date_chiusura_centro_raccolta.push('2026-02-30');
+    date_carta.push('2026-12-26');
+    </script>"""
+    assert api.CBBOApiClient.parse_center_closures(body) == ["2026-12-25", "2026-12-26"]
+    events = api.CBBOApiClient.parse_events(body)
+    assert len(events) == 1
+    assert events[0][0] == date(2026, 12, 26)
+    assert api.CBBOApiClient.parse_center_closures("<script>date_carta.push('2026-12-26')</script>") is None

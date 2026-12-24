@@ -13,7 +13,7 @@ def test_readme_is_bilingual_and_has_screenshots():
 
 def test_hacs_info_is_current():
     info = (ROOT / "info.md").read_text()
-    assert "3.0.2" in info
+    assert "3.0.3" in info
     assert "Italiano" in info
     assert "English" in info
 

@@ -26,6 +26,7 @@ from .const import (
     ZONE_DEFAULT,
 )
 from .schedule import Collection, covers, filter_collections
+from .recycling_centers import CENTER_CLOSURES, CENTER_CLOSURES_VERIFIED
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -47,6 +48,8 @@ class CBBOWasteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self._collections: list[Collection] = []
         self._data_source = None
+        self._center_closures = None
+        self._center_closures_verified = None
 
         self.last_error: str | None = None
         self.pdf_url: str | None = None
@@ -73,6 +76,9 @@ class CBBOWasteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 raise CBBOApiError("Calendario online scaduto o incompleto")
             self._collections = collections
             self._data_source = "online"
+            if self._api.last_center_closures:
+                self._center_closures = self._api.last_center_closures
+                self._center_closures_verified = dt_util.now().date().isoformat()
             self.pdf_url = self._api.last_pdf_url
             await self._save_cache()
         except CBBOApiError as err:
@@ -91,6 +97,8 @@ class CBBOWasteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "municipality": self.municipality,
                 "zone": self.zone,
                 "collections": [self._serialize(item) for item in self._collections],
+                "center_closures": self._center_closures,
+                "center_closures_verified": self._center_closures_verified,
             }
         )
 
@@ -112,6 +120,9 @@ class CBBOWasteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if covers(collections, today):
                 self._collections = collections
                 self._data_source = "cache"
+                if cached.get("center_closures"):
+                    self._center_closures = cached["center_closures"]
+                    self._center_closures_verified = cached.get("center_closures_verified")
                 return True, "cache"
         if self._data_source in ("online", "cache", "memory") and covers(self._collections, today):
             self._data_source = "memory"
@@ -137,7 +148,20 @@ class CBBOWasteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         by_day = {item.day: item for item in filtered}
         next_item = next((item for item in filtered if item.day >= today), None)
 
+        # A missing or expired online closure array cannot erase known official closures.
+        bundled_closures = CENTER_CLOSURES.get(self.municipality, [])
+        live_closures = self._center_closures or []
+        if live_closures and max(live_closures) >= today.isoformat():
+            center_closures = live_closures
+            # Retain known closures beyond a truncated live horizon.
+            center_closures = sorted(set(center_closures) | {d for d in bundled_closures if d > max(live_closures)})
+            center_verified = self._center_closures_verified or CENTER_CLOSURES_VERIFIED
+        else:
+            center_closures = bundled_closures
+            center_verified = CENTER_CLOSURES_VERIFIED
         return {
+            "center_closures": center_closures,
+            "center_closures_verified": center_verified,
             "today": today,
             "today_collection": by_day.get(today),
             "tomorrow_collection": by_day.get(today + timedelta(days=1)),
@@ -172,6 +196,8 @@ class CBBOWasteCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         await self._store.async_remove()
         self._collections = []
         self._data_source = None
+        self._center_closures = None
+        self._center_closures_verified = None
 
     @staticmethod
     def _serialize(item: Collection) -> dict[str, Any]:
